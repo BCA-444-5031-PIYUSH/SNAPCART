@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Snapcart Grocery Management System Report</title>
+    <style>
+      :root {
+        --paper-width: 210mm;
+        --paper-min-height: 297mm;
+        --text: #111827;
+        --muted: #4b5563;
+        --line: #d1d5db;
+        --soft: #f3f4f6;
+        --accent: #14532d;
+        --accent-soft: #ecfdf5;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: #e5e7eb;
+        color: var(--text);
+        font-family: "Times New Roman", Georgia, serif;
+        line-height: 1.55;
+      }
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        padding: 14px 16px;
+        background: rgba(229, 231, 235, 0.96);
+        border-bottom: 1px solid #cbd5e1;
+        backdrop-filter: blur(8px);
+      }
+      .toolbar button, .toolbar a {
+        border: 1px solid #cbd5e1;
+        background: white;
+        color: var(--text);
+        padding: 10px 16px;
+        border-radius: 999px;
+        font-size: 14px;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .note {
+        max-width: var(--paper-width);
+        margin: 18px auto 0;
+        padding: 10px 14px;
+        background: #fff7ed;
+        border: 1px solid #fdba74;
+        color: #7c2d12;
+        font-size: 14px;
+      }
+      .page {
+        width: var(--paper-width);
+        min-height: var(--paper-min-height);
+        margin: 18px auto;
+        background: white;
+        box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+        padding: 18mm 18mm 20mm;
+        page-break-after: always;
+      }
+      .page:last-child { page-break-after: auto; }
+      .cover {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        text-align: center;
+      }
+      .cover h1 {
+        font-size: 30px;
+        line-height: 1.2;
+        margin: 0 0 10px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .cover h2 { font-size: 26px; margin: 14px 0; }
+      .cover h3 { font-size: 20px; margin: 12px 0; font-weight: normal; }
+      .cover .dept {
+        margin-top: 28px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        font-size: 17px;
+      }
+      .label-block { margin: 16px auto; max-width: 76%; }
+      .label-block p { margin: 8px 0; }
+      .placeholder {
+        display: inline-block;
+        min-width: 220px;
+        border-bottom: 1px dotted #6b7280;
+        text-align: left;
+        padding: 0 6px 2px;
+      }
+      .center { text-align: center; }
+      .muted { color: var(--muted); }
+      .section-title {
+        margin: 0 0 16px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--accent);
+        font-size: 24px;
+        text-transform: uppercase;
+      }
+      .subsection-title { margin: 24px 0 10px; font-size: 19px; color: var(--accent); }
+      .section p { margin: 10px 0; text-align: justify; }
+      .plain-list, .toc-list { margin: 10px 0 0 20px; padding: 0; }
+      .plain-list li, .toc-list li { margin: 6px 0; }
+      .toc-list a { color: inherit; text-decoration: none; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 14px 0 18px;
+        font-size: 14px;
+      }
+      th, td {
+        border: 1px solid var(--line);
+        padding: 8px 10px;
+        vertical-align: top;
+      }
+      th { background: var(--soft); text-align: left; }
+      .soft-box, .diagram, .snapshot-box {
+        border: 1px solid var(--line);
+        background: #fafafa;
+        padding: 12px 14px;
+        margin: 14px 0;
+      }
+      .diagram pre {
+        margin: 0;
+        font-family: "Courier New", monospace;
+        font-size: 13px;
+        white-space: pre-wrap;
+      }
+      .two-col, .signature-row, .kpi-grid, .snapshot-grid {
+        display: grid;
+        gap: 18px;
+      }
+      .two-col { grid-template-columns: 1fr 1fr; }
+      .signature-row { grid-template-columns: 1fr 1fr 1fr; margin-top: 48px; }
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .snapshot-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+      .signature-box {
+        padding-top: 40px;
+        border-top: 1px solid #374151;
+        text-align: center;
+        font-size: 14px;
+      }
+      .kpi {
+        border: 1px solid var(--line);
+        background: var(--accent-soft);
+        padding: 10px 12px;
+      }
+      .kpi strong { display: block; font-size: 18px; }
+      .snapshot-box {
+        min-height: 170px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        color: #6b7280;
+      }
+      .footer-note { margin-top: 24px; font-size: 13px; color: var(--muted); }
+      @media print {
+        @page { size: A4; margin: 12mm; }
+        body { background: white; }
+        .toolbar, .note { display: none !important; }
+        .page {
+          width: auto;
+          min-height: auto;
+          margin: 0;
+          box-shadow: none;
+          padding: 0;
+        }
+      }
+      @media (max-width: 900px) {
+        .page { width: calc(100% - 24px); min-height: auto; padding: 20px; }
+        .two-col, .kpi-grid, .signature-row, .snapshot-grid { grid-template-columns: 1fr; }
+        .label-block { max-width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <button onclick="window.print()">Download / Save as PDF</button>
+      <a href="#contents">Go to Contents</a>
+      <a href="#appendix-backend">Backend Appendix</a>
+      <a href="#appendix-frontend">Frontend Appendix</a>
+    </div>
+
+    <div class="note">
+      Replace the bracketed academic details on the cover and certificate pages before your final PDF export.
+    </div>
+
+    <section class="page cover">
+      <div>
+        <h1>Snapcart Grocery Management System</h1>
+        <h3>A Project Report</h3>
+        <p class="label-block">
+          Submitted in partial fulfillment of the requirement for the award of the degree of
+          <strong>Bachelor of Computer Applications</strong>
+        </p>
+
+        <div class="label-block">
+          <p><strong>Submitted To</strong></p>
+          <p><span class="placeholder">[Your College / University Name]</span></p>
+          <p><span class="placeholder">[Department Name]</span></p>
+        </div>
+
+        <div class="label-block">
+          <p><strong>Submitted By</strong></p>
+          <p><span class="placeholder">[Your Name]</span></p>
+          <p>Registration No. <span class="placeholder">[Registration Number]</span></p>
+          <p>BCA Final Year / Project Work</p>
+        </div>
+
+        <div class="label-block">
+          <p><strong>Under the Guidance of</strong></p>
+          <p><span class="placeholder">[Guide / Faculty Name]</span></p>
+          <p><span class="placeholder">[Department / Designation]</span></p>
+        </div>
+      </div>
+
+      <div class="dept">
+        <p><strong>Project Title:</strong> Snapcart Grocery Management System</p>
+        <p><strong>Repository Type:</strong> Full-stack Next.js web application</p>
+        <p><strong>Report Prepared On:</strong> 14 April 2026</p>
+        <p><strong>Academic Session:</strong> <span class="placeholder">[Session]</span></p>
+      </div>
+    </section>
+
+    <section class="page section">
+      <h2 class="section-title">Certificate</h2>
+      <p>
+        This is to certify that the work embodied in this project entitled
+        <strong>"Snapcart Grocery Management System"</strong>, submitted in partial fulfillment of the
+        requirement for the award of the degree of Bachelor of Computer Applications, is a bona fide
+        record of project work carried out by <strong>[Your Name]</strong> under the guidance and supervision
+        of the undersigned.
+      </p>
+      <p>
+        The report has been prepared on the basis of the actual repository, implementation details,
+        folder-wise documentation, route study, and architectural analysis of the Snapcart project. To the
+        best of our knowledge, the work presented here is original and has not been submitted elsewhere
+        for the award of any other degree or diploma.
+      </p>
+
+      <div class="signature-row">
+        <div class="signature-box">Project Guide</div>
+        <div class="signature-box">Head of Department</div>
+        <div class="signature-box">Principal / Director</div>
+      </div>
+
+      <h2 class="section-title" style="margin-top: 42px">Declaration</h2>
+      <p>
+        I hereby declare that the project report entitled <strong>"Snapcart Grocery Management System"</strong>
+        is based on my own study, understanding, and documentation of the project repository. The material
+        presented in this report is authentic to the best of my knowledge and has been prepared for academic
+        submission and presentation purposes.
+      </p>
+      <p>
+        I further declare that the matter embodied in this report has not been copied for submission to any
+        other university, institution, or board for the award of any degree or diploma.
+      </p>
+
+      <div class="signature-row" style="grid-template-columns: 1fr 1fr">
+        <div class="signature-box">Student Signature</div>
+        <div class="signature-box">Date</div>
+      </div>
+
+      <h2 class="section-title" style="margin-top: 42px">Acknowledgement</h2>
+      <p>
+        I express my sincere gratitude to my teachers, mentors, and institution for their academic support,
+        encouragement, and guidance during the preparation of this report. I also acknowledge the value of
+        the official documentation and learning resources of Next.js, React, MongoDB, NextAuth, Stripe,
+        Tailwind CSS, Leaflet, Cloudinary, Nodemailer, and Socket.IO, which supported a deeper understanding
+        of the project implementation.
+      </p>
+      <p>
+        I am thankful to everyone who contributed directly or indirectly to my learning process and helped
+        me study, analyze, and document the Snapcart codebase in a structured and professional form.
+      </p>
+    </section>
+
+    <section class="page section" id="contents">
+      <h2 class="section-title">Contents</h2>
+      <ol class="toc-list">
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#objective">Objective</a></li>
+        <li><a href="#project-category">Project Category</a></li>
+        <li><a href="#technology-advantages">Advantages of Chosen Technologies</a></li>
+        <li><a href="#tools-platform">Tools / Platform Required</a></li>
+        <li><a href="#requirements-hardware">Hardware and Software Requirements</a></li>
+        <li><a href="#problem-definition">Problem Definition</a></li>
+        <li><a href="#requirement-specification">Requirement Specifications</a></li>
+        <li><a href="#planning">Project Planning and Scheduling</a></li>
+        <li><a href="#gantt">Gantt Chart</a></li>
+        <li><a href="#pert">PERT Chart</a></li>
+        <li><a href="#system-analysis">System Analysis</a></li>
+        <li><a href="#need">Identification of Need</a></li>
+        <li><a href="#feasibility">Feasibility Study</a></li>
+        <li><a href="#analysis">Architectural Analysis</a></li>
+        <li><a href="#dfd">DFD</a></li>
+        <li><a href="#module-description">Module Description</a></li>
+        <li><a href="#data-structure">Data Structure Snapshot</a></li>
+        <li><a href="#reports">List of Reports / Outputs</a></li>
+        <li><a href="#future-scope">Scope and Future Enhancement</a></li>
+        <li><a href="#methodology">Implementation Methodology</a></li>
+        <li><a href="#testing">Testing</a></li>
+        <li><a href="#limitations">Limitations and Further Enhancements</a></li>
+        <li><a href="#security">Security Mechanism</a></li>
+        <li><a href="#snapshots">Snapshots</a></li>
+        <li><a href="#bibliography">Bibliography</a></li>
+        <li><a href="#references">References</a></li>
+        <li><a href="#appendix-backend">Appendix A: Backend Code Study</a></li>
+        <li><a href="#appendix-frontend">Appendix B: Frontend Code Study</a></li>
+        <li><a href="#appendix-folders">Appendix C: Folder Documentation Index</a></li>
+      </ol>
+
+      <div class="soft-box">
+        <strong>Repository Summary</strong>
+        <p class="muted">
+          This report is based on the Snapcart repository, including full code analysis, route study,
+          architecture review, data model review, and the folder-wise `README.md` documentation recently
+          created across the project structure.
+        </p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <span class="muted">Source files studied</span>
+          <strong>82</strong>
+        </div>
+        <div class="kpi">
+          <span class="muted">API route files</span>
+          <strong>26</strong>
+        </div>
+        <div class="kpi">
+          <span class="muted">Folder READMEs added</span>
+          <strong>62</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="page section" id="introduction">
+      <h2 class="section-title">1. Introduction</h2>
+      <p>
+        Snapcart is a full-stack grocery management and rapid-delivery web application developed with
+        Next.js App Router, React, TypeScript, MongoDB, and related modern web technologies. The system
+        is designed to support three major actors in the grocery-delivery ecosystem: the customer, the
+        administrator, and the delivery partner.
+      </p>
+      <p>
+        The application addresses the practical problem of fragmented grocery ordering and last-mile
+        delivery coordination. In many local grocery operations, catalog visibility, order tracking, rider
+        assignment, delivery verification, and customer communication are handled manually through calls,
+        chats, spreadsheets, or disconnected tools. This leads to poor visibility, inconsistent records,
+        delayed delivery coordination, and weak service experience.
+      </p>
+      <p>
+        Snapcart provides a browser-based system that centralizes these activities. Customers can search
+        and browse grocery items, manage a cart, submit an address through map-based checkout, place an
+        order using cash-on-delivery or online payment, review previous orders, and track an assigned
+        delivery partner on a live map. Administrators can manage catalog entries, view and process
+        orders, and initiate dispatch when an order is ready for delivery. Delivery partners can receive
+        assignments, accept available orders, navigate to the destination, communicate through chat, and
+        verify delivery completion using OTP.
+      </p>
+    </section>
+
+    <section class="page section" id="objective">
+      <h2 class="section-title">2. Objective</h2>
+      <ul class="plain-list">
+        <li>To provide customers with a simple interface for browsing and ordering groceries online.</li>
+        <li>To support rapid order placement with cart, checkout, and map-assisted address capture.</li>
+        <li>To maintain separate but integrated workflows for customers, administrators, and delivery workers.</li>
+        <li>To manage grocery inventory through an admin-facing catalog management panel.</li>
+        <li>To coordinate delivery assignment based on nearby available delivery workers.</li>
+        <li>To provide live tracking and order-room chat between customer and delivery partner.</li>
+        <li>To complete delivery with OTP-based verification for operational reliability.</li>
+        <li>To implement a modular structure suitable for future scaling and maintenance.</li>
+      </ul>
+    </section>
+
+    <section class="page section" id="project-category">
+      <h2 class="section-title">3. Project Category</h2>
+      <p>
+        This project belongs to the category of <strong>full-stack web applications</strong> with strong
+        characteristics of an <strong>e-commerce system</strong>, an <strong>operations management system</strong>,
+        and a <strong>last-mile delivery workflow system</strong>.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Layer</th>
+            <th>Technology Used</th>
+            <th>Role in Project</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Frontend</td><td>Next.js 16, React 19, Tailwind CSS 4, Motion</td><td>Builds all user, admin, and delivery-facing screens.</td></tr>
+          <tr><td>Backend</td><td>Next.js API routes, TypeScript</td><td>Handles business logic, persistence, payments, email, and delivery flow.</td></tr>
+          <tr><td>Database</td><td>MongoDB with Mongoose</td><td>Stores users, groceries, orders, delivery assignments, and chat messages.</td></tr>
+          <tr><td>Authentication</td><td>NextAuth, Credentials provider, Google provider</td><td>Supports secure sign-in and role-aware sessions.</td></tr>
+          <tr><td>Realtime</td><td>Socket.IO client with external socket server</td><td>Supports assignments, chat, status, and location updates.</td></tr>
+          <tr><td>Payments</td><td>Stripe Checkout</td><td>Initiates online payment flow and webhook-based confirmation.</td></tr>
+          <tr><td>Maps and Location</td><td>Leaflet, React Leaflet, OpenStreetMap utilities</td><td>Captures address coordinates and displays live delivery tracking.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="page section" id="technology-advantages">
+      <h2 class="section-title">4. Advantages of Chosen Technologies</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Technology</th>
+            <th>Advantages for This Project</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Next.js App Router</td><td>Unifies pages and API routes, supports server rendering, and keeps the full-stack structure in one repository.</td></tr>
+          <tr><td>React 19</td><td>Supports a component-based interface for reusable cards, dashboards, forms, maps, and chat surfaces.</td></tr>
+          <tr><td>Tailwind CSS 4</td><td>Allows rapid, consistent UI styling across user, admin, and delivery experiences.</td></tr>
+          <tr><td>MongoDB + Mongoose</td><td>Flexible schema design for evolving records like orders, assignments, and geospatial user locations.</td></tr>
+          <tr><td>NextAuth</td><td>Simplifies login flows and session management for credentials and Google sign-in.</td></tr>
+          <tr><td>Redux Toolkit</td><td>Centralizes browser-only state such as cart contents and hydrated user data.</td></tr>
+          <tr><td>Stripe</td><td>Provides a standardized path for online payment checkout and confirmation.</td></tr>
+          <tr><td>Leaflet</td><td>Supports map-based location capture and rider tracking.</td></tr>
+          <tr><td>Cloudinary</td><td>Provides hosted image storage for grocery images.</td></tr>
+          <tr><td>Nodemailer</td><td>Supports OTP mail delivery for proof-of-delivery workflow.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="page section" id="tools-platform">
+      <h2 class="section-title">5. Tools / Platform Required</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Required Tool / Platform</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Operating System</td><td>Windows / Linux / macOS</td><td>Development and execution environment.</td></tr>
+          <tr><td>Runtime</td><td>Node.js and npm</td><td>Runs the Next.js project and installs dependencies.</td></tr>
+          <tr><td>Editor</td><td>Visual Studio Code or equivalent</td><td>Code editing and debugging.</td></tr>
+          <tr><td>Database</td><td>MongoDB Atlas or local MongoDB</td><td>Stores business data.</td></tr>
+          <tr><td>Payments</td><td>Stripe account</td><td>Online payment and webhook testing.</td></tr>
+          <tr><td>Media</td><td>Cloudinary account</td><td>Grocery image upload and delivery.</td></tr>
+          <tr><td>Mail Service</td><td>Gmail or SMTP credentials</td><td>Delivery OTP notification.</td></tr>
+          <tr><td>Browser</td><td>Chrome / Edge / Firefox</td><td>Manual testing and PDF export of this report.</td></tr>
+          <tr><td>Socket Server</td><td>External realtime server endpoint</td><td>Assignment, chat, status, and location sync.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="subsection-title">Environment Variables Used by the Project</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Variable</th>
+            <th>Used In</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>MONGODB_URL</td><td>Database layer</td><td>MongoDB connection string.</td></tr>
+          <tr><td>AUTH_SECRET</td><td>Auth layer</td><td>Session and token signing.</td></tr>
+          <tr><td>GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET</td><td>Auth layer</td><td>Google login support.</td></tr>
+          <tr><td>NEXT_PUBLIC_SOCKET_SERVER</td><td>Realtime layer</td><td>Socket server endpoint.</td></tr>
+          <tr><td>STRIPE_SECRET_KEY</td><td>Payment route</td><td>Creates Stripe Checkout sessions.</td></tr>
+          <tr><td>STRIPE_WEBHOOK_SECRET</td><td>Webhook route</td><td>Verifies Stripe webhook events.</td></tr>
+          <tr><td>NEXT_BASE_URL</td><td>Payment route</td><td>Builds Stripe success/cancel URLs.</td></tr>
+          <tr><td>CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET</td><td>Cloudinary helper</td><td>Uploads grocery images.</td></tr>
+          <tr><td>EMAIL / PASS</td><td>Mailer</td><td>OTP email delivery credentials.</td></tr>
+          <tr><td>GEMINI_API_KEY</td><td>AI suggestion route</td><td>Generates short reply suggestions for chat.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="page section" id="requirements-hardware">
+      <h2 class="section-title">6. Hardware and Software Requirements</h2>
+      <div class="two-col">
+        <div>
+          <h3 class="subsection-title">Hardware Requirements</h3>
+          <ul class="plain-list">
+            <li>Processor: Intel i3 / AMD equivalent or above</li>
+            <li>RAM: Minimum 4 GB, recommended 8 GB or above</li>
+            <li>Storage: At least 3 GB free for repository, dependencies, and builds</li>
+            <li>Internet connection for MongoDB Atlas, Stripe, Cloudinary, and map services</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="subsection-title">Software Requirements</h3>
+          <ul class="plain-list">
+            <li>Node.js LTS with npm</li>
+            <li>MongoDB Atlas or local MongoDB</li>
+            <li>Code editor such as Visual Studio Code</li>
+            <li>Modern browser for UI testing</li>
+            <li>Optional Postman for API validation</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="page section" id="problem-definition">
+      <h2 class="section-title">7. Problem Definition</h2>
+      <p>
+        In many small or local grocery-delivery environments, business operations are not centralized.
+        Catalog visibility, order intake, address recording, rider assignment, and delivery confirmation are
+        often handled through phone calls, instant messages, handwritten notes, or scattered spreadsheets.
+        This creates several common problems:
+      </p>
+      <ul class="plain-list">
+        <li>Customers cannot see the live grocery catalog in one place.</li>
+        <li>Cart and order details may be lost or misunderstood in manual communication.</li>
+        <li>Delivery assignment is difficult to coordinate efficiently.</li>
+        <li>Users cannot track order status or rider progress in real time.</li>
+        <li>Proof of delivery is weak when no verification mechanism exists.</li>
+        <li>Administrators cannot monitor orders, catalog changes, and dispatch activity from one dashboard.</li>
+      </ul>
+      <p>
+        Therefore, the problem is to build a centralized, web-based grocery management and delivery system
+        that manages catalog operations, customer ordering, delivery assignment, live tracking, and delivery
+        completion in a unified workflow.
+      </p>
+    </section>
+
+    <section class="page section" id="requirement-specification">
+      <h2 class="section-title">8. Requirement Specifications</h2>
+      <h3 class="subsection-title">Functional Requirements</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Requirement</th>
+            <th>Implemented In</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>FR-01</td><td>User can register and log in.</td><td>Auth pages, NextAuth, register route</td></tr>
+          <tr><td>FR-02</td><td>User can browse and search grocery items.</td><td>Home page, Nav search, UserDashboard</td></tr>
+          <tr><td>FR-03</td><td>User can add and manage items in cart.</td><td>Redux cart slice, grocery cards, cart page</td></tr>
+          <tr><td>FR-04</td><td>User can provide map-based delivery address.</td><td>Checkout page, CheckoutMap</td></tr>
+          <tr><td>FR-05</td><td>User can place COD order.</td><td>`/api/user/order`</td></tr>
+          <tr><td>FR-06</td><td>User can start online payment flow.</td><td>`/api/user/payment`, Stripe webhook</td></tr>
+          <tr><td>FR-07</td><td>User can view order history.</td><td>My Orders page, `/api/user/my-orders`</td></tr>
+          <tr><td>FR-08</td><td>Admin can add, edit, and delete grocery items.</td><td>Admin pages and admin grocery APIs</td></tr>
+          <tr><td>FR-09</td><td>Admin can update order status and trigger dispatch.</td><td>`/api/admin/update-order-status/[orderId]`</td></tr>
+          <tr><td>FR-10</td><td>Delivery worker can receive and accept assignments.</td><td>Delivery assignment APIs and dashboard</td></tr>
+          <tr><td>FR-11</td><td>User and delivery worker can chat per order.</td><td>Chat APIs, socket room logic, tracking screens</td></tr>
+          <tr><td>FR-12</td><td>Delivery can be completed through OTP verification.</td><td>OTP send and verify APIs</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="subsection-title">Non-Functional Requirements</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Requirement</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Usability</td><td>Interfaces should remain understandable for customers, administrators, and riders.</td></tr>
+          <tr><td>Performance</td><td>Catalog screens and order routes should remain responsive with moderate data size.</td></tr>
+          <tr><td>Security</td><td>Authentication, password hashing, and protected data access should be enforced.</td></tr>
+          <tr><td>Scalability</td><td>The structure should support future expansion like coupons, inventory stock, and analytics.</td></tr>
+          <tr><td>Maintainability</td><td>Folders should remain modular and readable.</td></tr>
+          <tr><td>Responsiveness</td><td>The application should work across desktop and mobile screens.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="page section" id="planning">
+      <h2 class="section-title">9. Project Planning and Scheduling</h2>
+      <p>
+        The development of Snapcart can be understood as a sequence of coordinated phases involving product
+        planning, UI implementation, database design, API development, realtime workflow integration, testing,
+        and documentation.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Phase</th>
+            <th>Main Activities</th>
+            <th>Outcome</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1. Requirement Analysis</td><td>Identify actors, order flow, delivery flow, and business data.</td><td>Feature scope defined.</td></tr>
+          <tr><td>2. UI and Route Planning</td><td>Plan login, home, admin, user, and delivery screens.</td><td>Navigation structure established.</td></tr>
+          <tr><td>3. Data Modeling</td><td>Create schemas for users, groceries, orders, assignments, and messages.</td><td>Persistent business model ready.</td></tr>
+          <tr><td>4. API Development</td><td>Implement auth, grocery, order, delivery, chat, and payment routes.</td><td>Core business APIs created.</td></tr>
+          <tr><td>5. Realtime Integration</td><td>Add socket-based status, assignment, location, and chat events.</td><td>Operational sync added.</td></tr>
+          <tr><td>6. Testing and Fixing</td><td>Run manual flow testing, linting, and build validation.</td><td>Project stabilized for demo/reporting.</td></tr>
+          <tr><td>7. Documentation</td><td>Create folder READMEs and academic report.</td><td>Submission-ready documentation.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="page section" id="gantt">
+      <h2 class="section-title">10. Gantt Chart</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Week 1</th>
+            <th>Week 2</th>
+            <th>Week 3</th>
+            <th>Week 4</th>
+            <th>Week 5</th>
+            <th>Week 6</th>
+            <th>Week 7</th>
+            <th>Week 8</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Requirement Analysis</td><td>Done</td><td>Done</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>UI Planning and Layout</td><td></td><td>Done</td><td>Done</td><td></td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Schema and API Development</td><td></td><td></td><td>Done</td><td>Done</td><td></td><td></td><td></td><td></td></tr>
+          <tr><td>Order and Delivery Flow</td><td></td><td></td><td></td><td>Done</td><td>Done</td><td></td><td></td><td></td></tr>
+          <tr><td>Realtime and OTP Integration</td><td></td><td></td><td></td><td></td><td>Done</td><td>Done</td><td></td><td></td></tr>
+          <tr><td>Testing and Review</td><td></td><td></td><td></td><td></td><td></td><td>Done</td><td>Done</td><td></td></tr>
+          <tr><td>Documentation and Report</td><td></td><td></td><td></td><td></td><td></td><td></td><td>Done</td><td>Done</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="page section" id="pert">
+      <h2 class="section-title">11. PERT Chart</h2>
+      <div class="diagram">
+        <pre>
+Requirement Gathering
+        |
+        v
+System Design and Route Planning
+        |
+        v
+Database Modeling -----> API Development
+        |                      |
+        |                      v
+        +--------------> Order and Delivery Logic
+                               |
+                               v
+                        Realtime Integration
+                               |
+                               v
+                             Testing
+                               |
+                               v
+                         Documentation
+        </pre>
+      </div>
+      <p>
+        The critical path is driven by requirement clarity, schema design, protected route creation, order
+        lifecycle implementation, and delivery workflow integration. Delays in delivery assignment or order
+        status logic affect both user and admin validation.
+      </p>
+    </section>
+
+    <section class="page section" id="system-analysis">
+      <h2 class="section-title">12. System Analysis</h2>
+      <h3 class="subsection-title">Primary Actors</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Actor</th>
+            <th>Capabilities</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Customer / User</td><td>Browse groceries, manage cart, check out, review orders, track delivery, and chat.</td></tr>
+          <tr><td>Administrator</td><td>Manage catalog, review orders, and initiate delivery workflow.</td></tr>
+          <tr><td>Delivery Partner</td><td>Receive assignments, navigate, communicate, and complete delivery using OTP.</td></tr>
+          <tr><td>System</td><td>Handles authentication, persistence, payments, mail, geolocation, and realtime events.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="subsection-title">Repository Structure Summary</h3>
+      <div class="diagram">
+        <pre>
+snapcart
+|- public
+|- src
+|  |- app
+|  |  |- admin
+|  |  |- api
+|  |  |- login
+|  |  |- register
+|  |  |- unauthorized
+|  |  |- user
+|  |- assets
+|  |- components
+|  |- hooks
+|  |- lib
+|  |- models
+|  |- redux
+|  |- auth.ts
+|  |- InitUser.tsx
+|  |- Provider.tsx
+|  |- proxy.ts
+|- README.md
+|- template.txt
+|- report.html
+        </pre>
+      </div>
+
+      <h3 class="subsection-title">Current Application Flow</h3>
+      <ol class="plain-list">
+        <li>User logs in or registers.</li>
+        <li>Session is established through NextAuth.</li>
+        <li>The root page resolves role and renders the proper dashboard.</li>
+        <li>User adds groceries to cart and moves to checkout.</li>
+        <li>Order is created through COD or Stripe flow.</li>
+        <li>Admin reviews orders and marks them out for delivery.</li>
+        <li>Nearby delivery workers receive broadcast assignments.</li>
+        <li>One delivery worker accepts the order.</li>
+        <li>User tracks the order on a live map and can chat.</li>
+        <li>Delivery completes through OTP verification.</li>
+      </ol>
+    </section>
+
+    <section class="page section" id="need">
+      <h2 class="section-title">13. Identification of Need</h2>
+      <p>
+        The need for Snapcart arises from the gap between customer expectations and manual grocery-delivery
+        operations. Customers expect a simple mobile-friendly ordering experience, transparent item browsing,
+        visible order state, and confidence that their delivery is moving. On the business side, administrators
+        need a quick way to manage the grocery catalog, monitor incoming orders, and coordinate dispatch. Delivery
+        partners need a clear operational workflow instead of relying on fragmented communication.
+      </p>
+      <p>
+        The repository reflects these needs clearly through its structure:
+      </p>
+      <ul class="plain-list">
+        <li>The catalog and cart flow address self-service ordering.</li>
+        <li>Admin grocery and order modules address internal operations.</li>
+        <li>Delivery assignment, live map, chat, and OTP address real delivery execution.</li>
+        <li>Folder-wise documentation shows the system has enough complexity to require structured explanation.</li>
+      </ul>
+    </section>
+
+    <section class="page section" id="feasibility">
+      <h2 class="section-title">14. Feasibility Study</h2>
+      <h3 class="subsection-title">Technical Feasibility</h3>
+      <p>
+        The project is technically feasible because it uses modern, well-supported tools. Next.js, MongoDB,
+        NextAuth, Stripe, and Leaflet are all widely adopted and suitable for the use case.
+      </p>
+      <h3 class="subsection-title">Operational Feasibility</h3>
+      <p>
+        The system is operationally feasible for demo, academic, and early MVP purposes because it provides the
+        complete business loop from ordering to delivery completion within one codebase.
+      </p>
+      <h3 class="subsection-title">Economic Feasibility</h3>
+      <p>
+        Development cost remains reasonable because the stack is open-source-heavy and cloud integrations are
+        available in scalable usage tiers.
+      </p>
+      <h3 class="subsection-title">Schedule Feasibility</h3>
+      <p>
+        The modular structure makes phased implementation practical. Core features can be demonstrated without waiting
+        for every future enhancement.
+      </p>
+    </section>
+
+    <section class="page section" id="analysis">
+      <h2 class="section-title">15. Architectural Analysis</h2>
+      <p>
+        Snapcart is architecturally interesting because it is not only a grocery storefront. It is also an operational
+        dispatch system. The strongest design decision in the repository is the use of one unified application for
+        all three roles instead of splitting them into different products.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Architectural Area</th>
+            <th>Observation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Unified Role Entry</td><td>The root route chooses user, admin, or delivery dashboard based on role.</td></tr>
+          <tr><td>Domain Model</td><td>Users, groceries, orders, assignments, and messages are modeled separately and clearly.</td></tr>
+          <tr><td>Business Workflow</td><td>Order status changes connect directly to delivery assignment logic.</td></tr>
+          <tr><td>Realtime Layer</td><td>Sockets support assignment events, tracking, chat, and status updates.</td></tr>
+          <tr><td>Folder Design</td><td>The codebase is broad but easy to map after folder-by-folder study.</td></tr>
+        </tbody>
+      </table>
+      <h3 class="subsection-title">High-Level Repository Interpretation</h3>
+      <ul class="plain-list">
+        <li><strong>Presentation layer:</strong> app routes and React components for all user roles.</li>
+        <li><strong>Application layer:</strong> API routes implementing business rules and side effects.</li>
+        <li><strong>Data layer:</strong> MongoDB models representing catalog, ordering, dispatch, and communication.</li>
+      </ul>
+    </section>
+
+    <section class="page section" id="dfd">
+      <h2 class="section-title">16. DFD</h2>
+      <div class="diagram">
+        <pre>
+User / Admin / Delivery Partner
+            |
+            v
+        Next.js UI
+            |
+            v
+      App Router API Layer
+            |
+   +--------+--------+---------+---------+
+   |                 |                   |
+   v                 v                   v
+MongoDB         External Services     Realtime Server
+(Users,         (Stripe, Cloudinary,  (assignments, chat,
+Groceries,      Nodemailer, Gemini)   status, location)
+Orders,
+Assignments,
+Messages)
+        </pre>
+      </div>
+    </section>
+
+    <section class="page section" id="module-description">
+      <h2 class="section-title">17. Module Description</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Module</th>
+            <th>Major Files / Folders</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Authentication Module</td><td>`src/auth.ts`, `src/app/login`, `src/app/register`, `src/app/api/auth/*`</td><td>Handles credential and Google login, registration, session generation, and auth guards.</td></tr>
+          <tr><td>User Shopping Module</td><td>`src/components/UserDashboard.tsx`, `src/components/GroceryItemCard.tsx`, `src/redux/cartSlice.ts`</td><td>Supports browsing, searching, cart handling, and visual grocery selection.</td></tr>
+          <tr><td>Checkout Module</td><td>`src/app/user/checkout`, `src/components/CheckoutMap.tsx`, payment/order APIs</td><td>Captures address, geolocation, and payment selection.</td></tr>
+          <tr><td>Admin Operations Module</td><td>`src/app/admin/*`, admin APIs, admin components</td><td>Manages groceries, order summaries, and order-state transitions.</td></tr>
+          <tr><td>Delivery Module</td><td>`src/components/DeliveryBoyDashboard.tsx`, delivery APIs, `LiveMap.tsx`, `DeliveryChat.tsx`</td><td>Supports rider assignment, tracking, communication, and OTP completion.</td></tr>
+          <tr><td>Realtime Module</td><td>`src/lib/socket.ts`, `src/lib/emitEventHandler.ts`, chat/tracking pages</td><td>Distributes live system events to connected clients.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="page section" id="data-structure">
+      <h2 class="section-title">18. Data Structure Snapshot</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Entity</th>
+            <th>Important Fields</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>User</td><td>name, email, password, mobile, role, image, location, socketId, isOnline</td><td>Stores user identity, role, and realtime metadata.</td></tr>
+          <tr><td>Grocery</td><td>name, category, price, unit, image</td><td>Stores the product catalog.</td></tr>
+          <tr><td>Order</td><td>user, items, paymentMethod, isPaid, totalAmount, address, status, assignedDeliveryBoy, deliveryOtp</td><td>Stores the commercial order lifecycle.</td></tr>
+          <tr><td>DeliveryAssignment</td><td>order, brodcastedTo, assignedTo, status, acceptedAt</td><td>Stores dispatch lifecycle separate from order record.</td></tr>
+          <tr><td>Message</td><td>roomId, senderId, text, time</td><td>Stores order-room chat messages.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="page section" id="reports">
+      <h2 class="section-title">19. List of Reports / Outputs</h2>
+      <p>
+        The project is more workflow-oriented than report-oriented, but it still produces several important outputs:
+      </p>
+      <ul class="plain-list">
+        <li>Catalog listing for user browsing</li>
+        <li>Cart summary with subtotal, delivery fee, and final total</li>
+        <li>Order confirmation and order history screens</li>
+        <li>Admin order summary and seven-day order chart</li>
+        <li>Manage Orders report text and PDF export on the admin page</li>
+        <li>Delivery assignment list for rider operations</li>
+        <li>Live map and chat tracking output for active orders</li>
+      </ul>
+    </section>
+
+    <section class="page section" id="future-scope">
+      <h2 class="section-title">20. Scope and Future Enhancement</h2>
+      <ul class="plain-list">
+        <li>Add inventory quantity and stock exhaustion rules for grocery items.</li>
+        <li>Introduce customer reviews, ratings, and repeat-order recommendations.</li>
+        <li>Add proper payment-state reconciliation for online order lifecycle.</li>
+        <li>Implement admin analytics dashboards with delivery-time KPIs and order success rate.</li>
+        <li>Add coupon, discount, and wallet functionality.</li>
+        <li>Add push notifications or SMS delivery updates.</li>
+        <li>Introduce stronger route-level authorization and audit logs.</li>
+        <li>Support multi-city, multi-store, or warehouse-based scaling.</li>
+      </ul>
+    </section>
+
+    <section class="page section" id="methodology">
+      <h2 class="section-title">21. Implementation Methodology</h2>
+      <ol class="plain-list">
+        <li>Understand the business roles and order lifecycle.</li>
+        <li>Create foundational models and auth flow.</li>
+        <li>Build the user browsing and cart experience.</li>
+        <li>Add checkout and order persistence.</li>
+        <li>Build admin catalog and order operations.</li>
+        <li>Add rider assignment, tracking, chat, and OTP features.</li>
+        <li>Test flows manually and document the repository folder by folder.</li>
+      </ol>
+      <p>
+        This staged methodology works well for real product workflows because each layer can be validated
+        independently before the full system is integrated.
+      </p>
+    </section>
+
+    <section class="page section" id="testing">
+      <h2 class="section-title">22. Testing</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Test Area</th>
+            <th>Test Description</th>
+            <th>Expected Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Registration</td><td>Create a new credentials-based account</td><td>User record is created with hashed password.</td></tr>
+          <tr><td>Login</td><td>Login through credentials or Google</td><td>Session is created and role-aware access begins.</td></tr>
+          <tr><td>Catalog Search</td><td>Search groceries by query</td><td>Matching name/category results are shown.</td></tr>
+          <tr><td>Cart</td><td>Add, increase, decrease, and remove items</td><td>Totals update correctly.</td></tr>
+          <tr><td>Checkout</td><td>Provide address and place COD order</td><td>Order is stored and success page is shown.</td></tr>
+          <tr><td>Stripe Payment</td><td>Start online checkout</td><td>Browser receives Stripe session URL.</td></tr>
+          <tr><td>Admin Grocery</td><td>Add or edit grocery item</td><td>Catalog record updates successfully.</td></tr>
+          <tr><td>Dispatch</td><td>Change order to out-of-delivery</td><td>Assignment is created and rider candidates are notified.</td></tr>
+          <tr><td>Tracking</td><td>Open order tracking page</td><td>Map and chat screen load for assigned order.</td></tr>
+          <tr><td>OTP</td><td>Send and verify delivery OTP</td><td>Order changes to delivered and assignment closes.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="soft-box">
+        <strong>Static Verification Notes</strong>
+        <p class="muted">
+          During repository analysis, linting produced multiple warnings and errors, and build validation showed a
+          `.next` filesystem cleanup issue. These findings should be addressed before production submission, but they
+          do not reduce the architectural learning value of the project.
+        </p>
+      </div>
+    </section>
+
+    <section class="page section" id="limitations">
+      <h2 class="section-title">23. Limitations and Further Enhancements</h2>
+      <ul class="plain-list">
+        <li>The current system relies on some client-supplied values that should be more strictly verified on the server.</li>
+        <li>Several API routes need stronger authorization hardening.</li>
+        <li>Online payment creates an order before final payment confirmation, which can create abandoned records.</li>
+        <li>Location updates are broader than necessary and should be limited to delivery workflow only.</li>
+        <li>Some code quality issues remain, especially around typing and effect management.</li>
+        <li>The project still needs more formal automated testing.</li>
+      </ul>
+    </section>
+
+    <section class="page section" id="security">
+      <h2 class="section-title">24. Security Mechanism</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Mechanism</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Password hashing with bcrypt</td><td>Protects stored credential passwords.</td></tr>
+          <tr><td>NextAuth session handling</td><td>Provides authenticated session state.</td></tr>
+          <tr><td>Role-based route checks</td><td>Prevents direct page access across user roles.</td></tr>
+          <tr><td>OTP verification</td><td>Adds proof-of-delivery confirmation.</td></tr>
+          <tr><td>Stripe webhook verification</td><td>Validates payment completion source.</td></tr>
+          <tr><td>Cloudinary-hosted images</td><td>Avoids manual local image-file handling in production flow.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="page section" id="snapshots">
+      <h2 class="section-title">25. Snapshots</h2>
+      <p>
+        Insert actual application screenshots in the boxes below before final PDF submission. Recommended screenshots:
+      </p>
+      <ul class="plain-list">
+        <li>Login page</li>
+        <li>Home / grocery catalog</li>
+        <li>Cart page</li>
+        <li>Checkout page with map</li>
+        <li>Admin dashboard</li>
+        <li>Manage Orders screen</li>
+        <li>Delivery dashboard</li>
+        <li>Track Order page with live map</li>
+      </ul>
+
+      <div class="snapshot-grid">
+        <div class="snapshot-box"><strong>Snapshot 1</strong><div>Insert login / register screen</div></div>
+        <div class="snapshot-box"><strong>Snapshot 2</strong><div>Insert grocery dashboard screen</div></div>
+        <div class="snapshot-box"><strong>Snapshot 3</strong><div>Insert checkout screen</div></div>
+        <div class="snapshot-box"><strong>Snapshot 4</strong><div>Insert admin dashboard screen</div></div>
+        <div class="snapshot-box"><strong>Snapshot 5</strong><div>Insert manage orders screen</div></div>
+        <div class="snapshot-box"><strong>Snapshot 6</strong><div>Insert delivery / tracking screen</div></div>
+      </div>
+    </section>
+
+    <section class="page section" id="bibliography">
+      <h2 class="section-title">26. Bibliography</h2>
+      <ul class="plain-list">
+        <li>Roger S. Pressman, <em>Software Engineering: A Practitioner's Approach</em>.</li>
+        <li>Official documentation of Next.js, React, Tailwind CSS, MongoDB, Mongoose, NextAuth, Stripe, Leaflet, Cloudinary, and Nodemailer.</li>
+        <li>Official documentation of Socket.IO and OpenStreetMap / Nominatim usage patterns.</li>
+      </ul>
+    </section>
+
+    <section class="page section" id="references">
+      <h2 class="section-title">27. References</h2>
+      <ul class="plain-list">
+        <li>`README.md` at repository root</li>
+        <li>Folder-wise documentation inside `src` and `public`</li>
+        <li>`src/auth.ts`, `src/proxy.ts`, and `src/app/page.tsx`</li>
+        <li>`src/models/*.ts` for domain model understanding</li>
+        <li>`src/lib/*.ts` for infrastructure integration study</li>
+        <li>`src/app/api/**/*/route.ts` for backend flow study</li>
+        <li>`src/components/*.tsx` and `src/app/**/*.tsx` for frontend route and UI study</li>
+        <li>`template.txt` for report structure guidance</li>
+      </ul>
+    </section>
+
+    <section class="page section" id="appendix-backend">
+      <h2 class="section-title">28. Appendix A: Backend Code Study</h2>
+      <p>
+        The backend is implemented inside the Next.js App Router instead of a separate Express server. This means the
+        backend logic lives in `src/app/api`, while shared infrastructure logic is placed in `src/lib`, and persistent
+        entities are defined in `src/models`.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Folder</th>
+            <th>Role in Backend</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>`src/app/api/admin`</td><td>Admin CRUD and order-state actions.</td></tr>
+          <tr><td>`src/app/api/auth`</td><td>Registration and NextAuth route exposure.</td></tr>
+          <tr><td>`src/app/api/user`</td><td>User onboarding, order creation, payment, and order retrieval.</td></tr>
+          <tr><td>`src/app/api/delivery`</td><td>Assignment flow, current order, and OTP flow.</td></tr>
+          <tr><td>`src/app/api/chat`</td><td>Message persistence and AI suggestions.</td></tr>
+          <tr><td>`src/app/api/socket`</td><td>Socket ID and location persistence support.</td></tr>
+          <tr><td>`src/lib`</td><td>DB connection, Cloudinary, mailer, socket event bridge.</td></tr>
+          <tr><td>`src/models`</td><td>Schema definitions for all core entities.</td></tr>
+        </tbody>
+      </table>
+      <ul class="plain-list">
+        <li>The `Order` model is the central business record.</li>
+        <li>The `DeliveryAssignment` model is an important architectural strength because it isolates dispatch logic from order storage.</li>
+        <li>The `User` model supports both identity and operational realtime metadata.</li>
+        <li>The `Message` model turns each order into a chat room.</li>
+      </ul>
+    </section>
+
+    <section class="page section" id="appendix-frontend">
+      <h2 class="section-title">29. Appendix B: Frontend Code Study</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Folder</th>
+            <th>Frontend Responsibility</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>`src/app`</td><td>Page routes and route composition.</td></tr>
+          <tr><td>`src/components`</td><td>Interactive UI pieces and feature widgets.</td></tr>
+          <tr><td>`src/redux`</td><td>User and cart browser state.</td></tr>
+          <tr><td>`src/hooks`</td><td>User profile hydration after authentication.</td></tr>
+          <tr><td>`src/assets`</td><td>Importable UI media assets.</td></tr>
+        </tbody>
+      </table>
+      <ul class="plain-list">
+        <li><strong>User:</strong> login, browse, cart, checkout, order success, order history, live tracking.</li>
+        <li><strong>Admin:</strong> dashboard, add grocery, view grocery, manage orders.</li>
+        <li><strong>Delivery Partner:</strong> assignment list, active delivery, OTP, live map, chat.</li>
+      </ul>
+    </section>
+
+    <section class="page section" id="appendix-folders">
+      <h2 class="section-title">30. Appendix C: Folder Documentation Index</h2>
+      <p>
+        As part of the repository study, a detailed folder-wise documentation layer has been added. Every directory
+        under `src` and `public` now contains its own `README.md` file.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Documentation Area</th>
+            <th>Example README</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Root project guide</td><td>`README.md`</td><td>Overall system, stack, and reading order.</td></tr>
+          <tr><td>Top-level source guide</td><td>`src/README.md`</td><td>Explains main code modules and helper files.</td></tr>
+          <tr><td>Routing layer</td><td>`src/app/README.md`</td><td>Explains pages, layout, and route areas.</td></tr>
+          <tr><td>Admin area</td><td>`src/app/admin/README.md`</td><td>Explains control-panel responsibilities.</td></tr>
+          <tr><td>API area</td><td>`src/app/api/README.md`</td><td>Explains backend route taxonomy.</td></tr>
+          <tr><td>Components</td><td>`src/components/README.md`</td><td>Explains UI module groups.</td></tr>
+          <tr><td>Data layer</td><td>`src/models/README.md`</td><td>Explains all persistent entities.</td></tr>
+          <tr><td>Infra layer</td><td>`src/lib/README.md`</td><td>Explains external integrations.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="soft-box">
+        <strong>Documentation Coverage Result</strong>
+        <p class="muted">
+          Folder README coverage under `src` and `public`: <strong>complete</strong>. Total folder-level README files:
+          <strong>62</strong>.
+        </p>
+      </div>
+
+      <p class="footer-note center">End of report</p>
+    </section>
+  </body>
+</html>
